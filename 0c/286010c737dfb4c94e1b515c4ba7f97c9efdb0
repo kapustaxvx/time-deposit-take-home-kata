@@ -1,0 +1,47 @@
+java/src/main/java/org/ikigaidigital/application/service/UpdateAllBalancesService.java
+  s_e4100d16e09c8d::t_366c97a6cfa6e4 6-7,11-13,17-29,34-35,40,43,46-48,54,57,62-63,67-75,78-85,88-96
+java/src/main/java/org/ikigaidigital/application/port/in/UpdateAllBalancesUseCase.java
+  s_e4100d16e09c8d::t_103f23fbb569fd 7-8
+java/src/test/java/org/ikigaidigital/application/service/UpdateAllBalancesServiceTest.java
+  s_e4100d16e09c8d::t_27ba9147c5dee7 36-39
+  s_e4100d16e09c8d::t_14d1c993741636 5-6,12,15-20,29,41-42,56,75-95,97-101,103-141,143-144,151-152,158-162,170-172,185-209,217-244
+  s_e4100d16e09c8d::t_4af119eaa28947 102
+  s_e4100d16e09c8d::t_fee16b91ffdf79 96
+  s_e4100d16e09c8d::t_402836a1b75caa 60
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/UpdateAllBalancesIntegrationTest.java
+  s_e4100d16e09c8d::t_b23f0c6e948a3b 7,23-25,29-35,47-48,53-55,71,74,100-101,104-105,108,118,131-200,216-222,239-269,297-328
+java/src/main/java/org/ikigaidigital/adapter/out/persistence/JdbcBalanceUpdateRuns.java
+  s_e4100d16e09c8d::t_69925750a72284 1-84
+java/src/main/java/org/ikigaidigital/bootstrap/BalanceUpdateConfiguration.java
+  s_e4100d16e09c8d::t_8203901945d2dc 5,13-14,25-30,32-34,36
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/DatabaseSchemaTest.java
+  s_e4100d16e09c8d::t_fcc86a557d167c 44-52
+  s_e4100d16e09c8d::t_7ace547a1e5fad 43
+java/src/main/java/org/ikigaidigital/application/port/out/BalanceUpdateRuns.java
+  s_e4100d16e09c8d::t_71be84a32a1e2b 1-22
+java/src/main/resources/db/migration/V2__create_balance_update_runs.sql
+  s_e4100d16e09c8d::t_c753dbd73bcf85 1-9
+java/src/main/java/org/ikigaidigital/application/port/out/BalanceUpdateRun.java
+  s_e4100d16e09c8d::t_925a70ceb37c39 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0c286010c737dfb4c94e1b515c4ba7f97c9efdb0",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
