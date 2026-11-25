@@ -13,8 +13,13 @@ Project rules for any AI coding agent working in this repository. The business r
 - Tables `time_deposits` and `withdrawals` have exactly the columns from README.
 
 ## Architecture
-- Hexagonal: `domain` (no Spring, no persistence) ← `application` (use cases + ports) ← `adapter.in.rest` / `adapter.out.persistence`.
-- Dependencies point inward only. Domain and application never import framework or infrastructure classes (enforced by an ArchUnit test).
+- Hexagonal layers (packages under `org.ikigaidigital`):
+  - Domain: the root package itself (`TimeDeposit`, `TimeDepositCalculator` — must stay there) and `interest..`. No framework imports; `interest` does not depend on the root package.
+  - Application: `application..` — use cases and ports. No framework imports.
+  - Adapters: `adapter.in.rest..`, `adapter.out.persistence..`.
+  - Composition root: `bootstrap..` — Spring Boot application and configuration; the only place that wires adapters.
+- Dependencies point inward only; every class belongs to one of these layers. Enforced by `ArchitectureTest` (ArchUnit) — never weaken or disable a rule to make a change pass.
+- Test dependencies come only from the Spring Boot BOM (`spring-boot-starter-test`); do not pin JUnit/AssertJ versions.
 - New interest rules are added as a new policy class, without editing the calculator or other policies.
 - Scalability: never load the whole `time_deposits` table into memory; no N+1 queries; process updates in bounded chunks.
 - No abstraction without a concrete reason in this codebase. Do not over-engineer.
