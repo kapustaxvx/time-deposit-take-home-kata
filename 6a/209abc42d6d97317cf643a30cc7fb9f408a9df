@@ -1,0 +1,36 @@
+java/src/main/java/org/ikigaidigital/interest/AnnualRate.java
+  s_e9c5c575445fe9::t_1bae447de6dc5c 1-16
+java/src/main/java/org/ikigaidigital/interest/StudentInterestPolicy.java
+  s_e9c5c575445fe9::t_ab83c479d137f4 1-22
+java/src/main/java/org/ikigaidigital/interest/PremiumInterestPolicy.java
+  s_e9c5c575445fe9::t_bcae370eb8c60a 1-21
+java/src/main/java/org/ikigaidigital/TimeDepositCalculator.java
+  s_e9c5c575445fe9::t_735aa52a76ed57 3-7,10,12-14,17-37,40-53
+java/src/main/java/org/ikigaidigital/interest/InterestFreePeriod.java
+  s_e9c5c575445fe9::t_de9eb674ead334 1-18
+java/src/main/java/org/ikigaidigital/interest/InterestPolicy.java
+  s_e9c5c575445fe9::t_afbda60405f94c 1-15
+java/src/main/java/org/ikigaidigital/interest/BasicInterestPolicy.java
+  s_e9c5c575445fe9::t_e5598a4b8ff9d7 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a209abc42d6d97317cf643a30cc7fb9f408a9df",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e9c5c575445fe9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a631dd06-2462-4e20-bb1f-1c8c49184793",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
