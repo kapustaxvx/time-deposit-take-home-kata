@@ -4,8 +4,8 @@ package org.ikigaidigital.application.port.in;
 public interface UpdateAllBalancesUseCase {
 
     /**
-     * Not idempotent yet: every call applies interest again. Protection against repeated, overlapping and
-     * interrupted runs comes with run tracking (TEST-11); until then this use case is not exposed via REST.
+     * Applies interest at most once per calendar month (UTC). A repeated call in the same month, a call that
+     * overlaps a running one and a call that resumes an interrupted run all return normally.
      */
     void updateAllBalances();
 }

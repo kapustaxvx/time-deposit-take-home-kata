@@ -41,6 +41,16 @@ class DatabaseSchemaTest {
     }
 
     @Test
+    void balanceUpdateRunsTableTracksRunsPerPeriod() {
+        assertThat(columnsOf("balance_update_runs")).containsExactlyInAnyOrder(
+                "period date null:NO",
+                "status text null:NO",
+                "last_processed_id integer null:NO",
+                "started_at timestamp with time zone null:NO",
+                "finished_at timestamp with time zone null:YES");
+    }
+
+    @Test
     void withdrawalMustReferenceExistingDeposit() {
         assertThatThrownBy(() -> jdbcTemplate.update(
                 "INSERT INTO withdrawals (time_deposit_id, amount, date) VALUES (-1, 1.00, CURRENT_DATE)"))

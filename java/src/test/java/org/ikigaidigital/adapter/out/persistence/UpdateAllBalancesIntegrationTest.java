@@ -4,6 +4,7 @@ import org.ikigaidigital.TimeDeposit;
 import org.ikigaidigital.TimeDepositCalculator;
 import org.ikigaidigital.adapter.out.persistence.QueryCountingConfiguration.QueryCounter;
 import org.ikigaidigital.application.port.in.UpdateAllBalancesUseCase;
+import org.ikigaidigital.application.port.out.BalanceUpdateRuns;
 import org.ikigaidigital.application.port.out.TimeDepositRepository;
 import org.ikigaidigital.application.port.out.TransactionRunner;
 import org.ikigaidigital.application.service.UpdateAllBalancesService;
@@ -19,9 +20,19 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -33,9 +44,14 @@ import static org.assertj.core.api.Assertions.entry;
 class UpdateAllBalancesIntegrationTest {
 
     private static final int CHUNK_SIZE = 3;
+    private static final Clock NOVEMBER = Clock.fixed(Instant.parse("2026-11-15T12:00:00Z"), ZoneOffset.UTC);
+    private static final long TIMEOUT_SECONDS = 10;
 
     @Autowired
     private TimeDepositRepository repository;
+
+    @Autowired
+    private BalanceUpdateRuns runs;
 
     @Autowired
     private TransactionRunner transactionRunner;
@@ -52,9 +68,10 @@ class UpdateAllBalancesIntegrationTest {
     @Autowired
     private QueryCounter queryCounter;
 
+    // Runs are tracked per month; without clearing them a second test in the same month would be a no-op.
     @BeforeEach
     void cleanTables() {
-        jdbcTemplate.execute("TRUNCATE withdrawals, time_deposits");
+        jdbcTemplate.execute("TRUNCATE withdrawals, time_deposits, balance_update_runs");
     }
 
     @Test
@@ -80,16 +97,15 @@ class UpdateAllBalancesIntegrationTest {
                 entry(7, new BigDecimal("1000.83")));
     }
 
-    // Per chunk: one SELECT and one batch UPDATE. A full last chunk needs one more, empty SELECT.
+    // One INSERT to start the run. Per chunk: lock the run, SELECT, batch UPDATE, checkpoint;
+    // the last chunk also completes the run. An empty last chunk is lock, SELECT and complete only.
     @ParameterizedTest
     @CsvSource({
-            "7, 6", // chunks of 3, 3, 1
-            "6, 5"  // chunks of 3, 3, then an empty read
+            "7, 14", // 1 + chunks of 3 (4), 3 (4), 1 (5)
+            "6, 12"  // 1 + chunks of 3 (4), 3 (4), then an empty read (3)
     })
     void readsAndWritesInBoundedChunks(int deposits, int expectedQueries) {
-        for (int id = 1; id <= deposits; id++) {
-            insertDeposit(id, "basic", 31, "1000.00");
-        }
+        insertBasicDeposits(deposits);
         queryCounter.reset();
 
         service(repository).updateAllBalances();
@@ -99,15 +115,12 @@ class UpdateAllBalancesIntegrationTest {
 
     @Test
     void failureInsideChunkRollsBackWholeChunk() {
-        for (int id = 1; id <= 6; id++) {
-            insertDeposit(id, "basic", 31, "1000.00");
-        }
+        insertBasicDeposits(6);
         RuntimeException failure = new IllegalStateException("simulated failure after saving the second chunk");
 
         assertThatThrownBy(() -> service(new FailingAfterSave(repository, 2, failure)).updateAllBalances())
                 .isSameAs(failure);
 
-        // The first chunk was committed before the failure: the known gap closed by TEST-11.
         assertThat(storedBalances()).containsExactly(
                 entry(1, new BigDecimal("1000.83")),
                 entry(2, new BigDecimal("1000.83")),
@@ -115,6 +128,76 @@ class UpdateAllBalancesIntegrationTest {
                 entry(4, new BigDecimal("1000.00")),
                 entry(5, new BigDecimal("1000.00")),
                 entry(6, new BigDecimal("1000.00")));
+        assertThat(storedRun()).isEqualTo(Map.of("status", "IN_PROGRESS", "last_processed_id", 3));
+    }
+
+    @Test
+    void callAfterFailureResumesAfterLastCommittedChunk() {
+        insertBasicDeposits(6);
+        RuntimeException failure = new IllegalStateException("simulated failure after saving the second chunk");
+        assertThatThrownBy(() -> service(new FailingAfterSave(repository, 2, failure)).updateAllBalances())
+                .isSameAs(failure);
+
+        service(repository).updateAllBalances();
+
+        assertThat(storedBalances()).hasSize(6).allSatisfy((id, balance) ->
+                assertThat(balance).isEqualTo(new BigDecimal("1000.83")));
+        assertThat(storedRun()).isEqualTo(Map.of("status", "COMPLETED", "last_processed_id", 6));
+    }
+
+    @Test
+    void completedPeriodIsNotProcessedAgain() {
+        insertBasicDeposits(7);
+        UpdateAllBalancesService service = service(repository);
+        service.updateAllBalances();
+        // Created after the period's run completed: earns interest from the next period.
+        insertDeposit(8, "basic", 31, "1000.00");
+        queryCounter.reset();
+
+        service.updateAllBalances();
+
+        // Start (no-op INSERT) and the lock that finds the run completed; no deposit is read.
+        assertThat(queryCounter.count()).isEqualTo(2);
+        assertThat(storedBalances()).hasSize(8)
+                .containsEntry(7, new BigDecimal("1000.83"))
+                .containsEntry(8, new BigDecimal("1000.00"));
+    }
+
+    /**
+     * The first call pauses inside its first chunk transaction, holding the run's row lock, until the second
+     * call is seen waiting for a lock. Counting saves per deposit matters: two calls that both process a chunk
+     * would compute the same balance from the same starting value, so balances alone could hide it.
+     */
+    @Test
+    void concurrentCallsProcessEveryDepositOnce() throws Exception {
+        insertBasicDeposits(7);
+        CountDownLatch firstChunkSaved = new CountDownLatch(1);
+        CountDownLatch releaseFirstChunk = new CountDownLatch(1);
+        CountingSaves deposits = new CountingSaves(repository, () -> {
+            firstChunkSaved.countDown();
+            await(releaseFirstChunk);
+        });
+        UpdateAllBalancesService service = service(deposits);
+        ExecutorService threads = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> first = threads.submit(service::updateAllBalances);
+            await(firstChunkSaved);
+            Future<?> second = threads.submit(service::updateAllBalances);
+            awaitSessionWaitingForLock();
+            releaseFirstChunk.countDown();
+
+            first.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            second.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } finally {
+            threads.shutdownNow();
+        }
+
+        assertThat(deposits.savesPerDeposit())
+                .containsOnlyKeys(1, 2, 3, 4, 5, 6, 7)
+                .allSatisfy((id, saves) -> assertThat(saves).as("saves of deposit %d", id).isEqualTo(1));
+        assertThat(storedBalances()).allSatisfy((id, balance) ->
+                assertThat(balance).isEqualTo(new BigDecimal("1000.83")));
+        assertThat(storedRun()).isEqualTo(Map.of("status", "COMPLETED", "last_processed_id", 7));
     }
 
     @Test
@@ -130,7 +213,13 @@ class UpdateAllBalancesIntegrationTest {
     }
 
     private UpdateAllBalancesService service(TimeDepositRepository deposits) {
-        return new UpdateAllBalancesService(deposits, transactionRunner, calculator, CHUNK_SIZE);
+        return new UpdateAllBalancesService(deposits, runs, transactionRunner, calculator, NOVEMBER, CHUNK_SIZE);
+    }
+
+    private void insertBasicDeposits(int count) {
+        for (int id = 1; id <= count; id++) {
+            insertDeposit(id, "basic", 31, "1000.00");
+        }
     }
 
     private void insertDeposit(int id, String planType, int days, String balance) {
@@ -145,6 +234,37 @@ class UpdateAllBalancesIntegrationTest {
                     balances.put(rs.getInt("id"), rs.getBigDecimal("balance"));
                 });
         return balances;
+    }
+
+    private Map<String, Object> storedRun() {
+        return jdbcTemplate.queryForMap("SELECT status, last_processed_id FROM balance_update_runs");
+    }
+
+    /** Polls from the test thread, outside any transaction, so every query sees fresh session activity. */
+    private void awaitSessionWaitingForLock() throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS);
+        while (System.nanoTime() < deadline) {
+            Integer waiting = jdbcTemplate.queryForObject("""
+                    SELECT count(*) FROM pg_stat_activity
+                    WHERE datname = current_database() AND wait_event_type = 'Lock'
+                    """, Integer.class);
+            if (waiting > 0) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("the second call never waited for a lock");
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            if (!latch.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                throw new AssertionError("timed out waiting for the other call");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Real repository that throws right after the n-th successful save, inside the chunk's transaction. */
@@ -171,6 +291,38 @@ class UpdateAllBalancesIntegrationTest {
             delegate.saveBalances(deposits);
             if (++saves == failingSave) {
                 throw failure;
+            }
+        }
+    }
+
+    /** Real repository shared by concurrent calls; counts saves per deposit and runs a hook after the first save. */
+    private static class CountingSaves implements TimeDepositRepository {
+
+        private final TimeDepositRepository delegate;
+        private final Runnable afterFirstSave;
+        private final AtomicBoolean firstSave = new AtomicBoolean(true);
+        private final Map<Integer, Integer> saves = new ConcurrentHashMap<>();
+
+        CountingSaves(TimeDepositRepository delegate, Runnable afterFirstSave) {
+            this.delegate = delegate;
+            this.afterFirstSave = afterFirstSave;
+        }
+
+        Map<Integer, Integer> savesPerDeposit() {
+            return Map.copyOf(saves);
+        }
+
+        @Override
+        public List<TimeDeposit> findChunkAfter(int afterId, int limit) {
+            return delegate.findChunkAfter(afterId, limit);
+        }
+
+        @Override
+        public void saveBalances(List<TimeDeposit> deposits) {
+            delegate.saveBalances(deposits);
+            deposits.forEach(deposit -> saves.merge(deposit.getId(), 1, Integer::sum));
+            if (firstSave.compareAndSet(true, false)) {
+                afterFirstSave.run();
             }
         }
     }
