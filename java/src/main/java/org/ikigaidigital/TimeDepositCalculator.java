@@ -1,30 +1,54 @@
 package org.ikigaidigital;
 
+import org.ikigaidigital.interest.BasicInterestPolicy;
+import org.ikigaidigital.interest.InterestPolicy;
+import org.ikigaidigital.interest.PremiumInterestPolicy;
+import org.ikigaidigital.interest.StudentInterestPolicy;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class TimeDepositCalculator {
-    public void updateBalance(List<TimeDeposit> xs) {
-        for (int i = 0; i < xs.size(); i++) {
-            double interest = 0;
 
-            if (xs.get(i).getDays() > 30) {
-                if (xs.get(i).getPlanType().equals("student")) {
-                    if (xs.get(i).getDays() < 366) {
-                        interest += xs.get(i).getBalance() * 0.03 / 12;
-                    }
-                } else if (xs.get(i).getPlanType().equals("premium")) {
-                    if (xs.get(i).getDays() > 45) {
-                        interest += xs.get(i).getBalance() * 0.05 / 12;
-                    }
-                } else if (xs.get(i).getPlanType().equals("basic")) {
-                    interest += xs.get(i).getBalance() * 0.01 / 12;
-                }
-            }
+    private static final int CENTS_SCALE = 2;
+    private static final double NO_INTEREST = 0.0;
 
-            double a2d = xs.get(i).getBalance() + (new BigDecimal(interest).setScale(2, RoundingMode.HALF_UP)).doubleValue();
-            xs.get(i).setBalance(a2d);
+    private final Map<String, InterestPolicy> policiesByPlanType;
+
+    /** Registration point for new plans. */
+    public TimeDepositCalculator() {
+        this(List.of(new BasicInterestPolicy(), new StudentInterestPolicy(), new PremiumInterestPolicy()));
+    }
+
+    /** Fails fast if two policies declare the same plan type. */
+    public TimeDepositCalculator(Collection<? extends InterestPolicy> policies) {
+        this.policiesByPlanType = policies.stream()
+                .collect(Collectors.toUnmodifiableMap(InterestPolicy::planType, Function.identity()));
+    }
+
+    public void updateBalance(List<TimeDeposit> deposits) {
+        for (TimeDeposit deposit : deposits) {
+            double interest = monthlyInterest(deposit);
+            deposit.setBalance(deposit.getBalance() + roundToCents(interest));
         }
+    }
+
+    private double monthlyInterest(TimeDeposit deposit) {
+        // Unknown plan types earn no interest (original behaviour); the lookup is case-sensitive.
+        InterestPolicy policy = policiesByPlanType.get(deposit.getPlanType());
+        return policy == null ? NO_INTEREST : policy.monthlyInterest(deposit.getBalance(), deposit.getDays());
+    }
+
+    /**
+     * {@code new BigDecimal(double)} is intentional (not {@code BigDecimal.valueOf}): the exact binary value
+     * is rounded, as in the original implementation, e.g. 0.015 is stored as 0.01499... and rounds to 0.01.
+     */
+    private static double roundToCents(double amount) {
+        return new BigDecimal(amount).setScale(CENTS_SCALE, RoundingMode.HALF_UP).doubleValue();
     }
 }
