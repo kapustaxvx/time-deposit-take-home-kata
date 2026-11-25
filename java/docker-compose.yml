@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17-alpine # same major version as the Testcontainers image
+    environment:
+      POSTGRES_DB: time_deposit
+      POSTGRES_USER: time_deposit
+      POSTGRES_PASSWORD: time_deposit
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U time_deposit -d time_deposit"]
+      interval: 2s
+      timeout: 5s
+      retries: 10

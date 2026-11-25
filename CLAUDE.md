@@ -30,6 +30,7 @@ Project rules for any AI coding agent working in this repository. The business r
 - Test boundaries explicitly (e.g. 30/31 days, 45/46, 365/366).
 - State every assumption the code relies on in a short comment next to that code.
 - Remove dead code, unused dependencies and unused config in the same change that makes them unused.
+- Flyway: never edit a migration after it is committed; add a new version. Demo data lives only in `db/seed` (profile `local`).
 
 ## Commits
 - Atomic: one logical change per commit, build green at every commit.

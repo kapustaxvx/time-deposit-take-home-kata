@@ -1,3 +1,8 @@
 spring:
   application:
     name: time-deposit
+  # Local development defaults matching docker-compose.yml (not secrets); override with environment variables.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/time_deposit}
+    username: ${DB_USERNAME:time_deposit}
+    password: ${DB_PASSWORD:time_deposit}

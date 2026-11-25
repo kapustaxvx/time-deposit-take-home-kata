@@ -1,0 +1,4 @@
+spring:
+  flyway:
+    # Demo data for local runs only; tests and other environments use the schema migrations alone.
+    locations: classpath:db/migration,classpath:db/seed
