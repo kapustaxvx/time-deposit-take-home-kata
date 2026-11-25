@@ -1,0 +1,36 @@
+java/src/main/java/org/ikigaidigital/bootstrap/TimeDepositApplication.java
+  s_e9c5c575445fe9::t_a926f0b6ff3063 1-13
+java/src/main/resources/application.yml
+  s_e9c5c575445fe9::t_ed4f95ba885e94 1-3
+CLAUDE.md
+  s_e9c5c575445fe9::t_7c33750e077d06 16-22
+java/src/test/java/org/ikigaidigital/ArchitectureTest.java
+  s_e9c5c575445fe9::t_fdc7e43ffc3bc8 1-65
+java/pom.xml
+  s_e9c5c575445fe9::t_139ae149221b67 7-13,19,25-26,28,30-31,41,45-46,50
+  s_e9c5c575445fe9::t_c3d6ab397d2664 20
+  s_e9c5c575445fe9::t_d04c9fd9c10a29 35-37
+java/src/test/java/org/ikigaidigital/bootstrap/TimeDepositApplicationTest.java
+  s_e9c5c575445fe9::t_d64d249aae620c 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eaa7302b3b745f3d78a36ea3123e4ec30402f4ee",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e9c5c575445fe9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a631dd06-2462-4e20-bb1f-1c8c49184793",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
