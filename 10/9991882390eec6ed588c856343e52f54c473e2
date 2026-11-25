@@ -1,0 +1,41 @@
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/UpdateAllBalancesIntegrationTest.java
+  s_e4100d16e09c8d::t_6a317875381c22 1-8,10-61,63-64,67-68,70-75,78-79,81-177
+  s_e4100d16e09c8d::t_7981f875a2d5ea 9
+  s_e4100d16e09c8d::t_26dd8bada14824 62,65-66,69,76-77,80
+java/src/main/java/org/ikigaidigital/adapter/out/persistence/TransactionTemplateRunner.java
+  s_e4100d16e09c8d::t_0ecad4b5473838 1-26
+java/src/main/java/org/ikigaidigital/application/port/out/TransactionRunner.java
+  s_e4100d16e09c8d::t_13f8695fd19f78 1-13
+java/src/main/resources/application.yml
+  s_e4100d16e09c8d::t_183409d2986f45 9-13
+java/src/main/java/org/ikigaidigital/application/service/UpdateAllBalancesService.java
+  s_e4100d16e09c8d::t_072300731354af 1-70
+java/src/main/java/org/ikigaidigital/application/port/in/UpdateAllBalancesUseCase.java
+  s_e4100d16e09c8d::t_455b53c7bc4e3f 1-11
+java/src/test/java/org/ikigaidigital/application/service/UpdateAllBalancesServiceTest.java
+  s_e4100d16e09c8d::t_072300731354af 1-102
+java/src/main/java/org/ikigaidigital/bootstrap/BalanceUpdateConfiguration.java
+  s_e4100d16e09c8d::t_973aec2dedb503 1-6,8-28
+  s_e4100d16e09c8d::t_e463bf8ecb0c9e 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "109991882390eec6ed588c856343e52f54c473e2",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
