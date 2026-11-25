@@ -1,0 +1,21 @@
+java/src/test/java/org/ikigaidigital/TimeDepositCalculatorTest.java
+  s_846c95b1cf4309::t_2394a8cae3676b 4-5,7,10-45,48-76
+java/pom.xml
+  s_846c95b1cf4309::t_2394a8cae3676b 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "349c518c86444e7d79457b515ce4e8c856369063",
+  "prompts": {},
+  "sessions": {
+    "s_846c95b1cf4309": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3df00e5a-f05c-440a-a3cc-c961af3fa7f6",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
