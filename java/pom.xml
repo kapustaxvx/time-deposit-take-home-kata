@@ -18,6 +18,7 @@
     <properties>
         <java.version>17</java.version>
         <archunit.version>1.5.1</archunit.version>
+        <datasource-proxy.version>1.11.1</datasource-proxy.version>
     </properties>
 
     <dependencies>
@@ -62,6 +63,12 @@
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
             <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.ttddyy</groupId>
+            <artifactId>datasource-proxy</artifactId>
+            <version>${datasource-proxy.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
