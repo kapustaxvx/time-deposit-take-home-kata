@@ -9,8 +9,9 @@ spring:
 
 time-deposit:
   balance-update:
-    # Deposits per transaction; bounds memory and lock time. Initial value, to be tuned in TEST-15.
-    chunk-size: 1000
+    # Deposits per transaction; bounds memory and lock time. Measured in TEST-15 on 1M deposits (README):
+    # 1000 -> ~6 s, 5000 -> ~3.8 s, 10000 -> ~3.7 s; 5000 keeps each chunk transaction around 20 ms.
+    chunk-size: 5000
   listing:
     # Page size of GET when the client gives no limit, and the largest accepted limit. Larger limits are
     # rejected, not capped: with a plain array response a capped page would look like the end of the data.
