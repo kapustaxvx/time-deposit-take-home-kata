@@ -11,3 +11,8 @@ time-deposit:
   balance-update:
     # Deposits per transaction; bounds memory and lock time. Initial value, to be tuned in TEST-15.
     chunk-size: 1000
+  listing:
+    # Page size of GET when the client gives no limit, and the largest accepted limit. Larger limits are
+    # rejected, not capped: with a plain array response a capped page would look like the end of the data.
+    default-page-size: 100
+    max-page-size: 1000
