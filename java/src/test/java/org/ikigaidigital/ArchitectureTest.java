@@ -47,9 +47,10 @@ class ArchitectureTest {
             .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ROOT, DOMAIN_INTEREST, "java..");
 
     @ArchTest
-    static final ArchRule applicationIsFrameworkFree = noClasses()
+    // An allow-list like the domain rule: a deny-list of frameworks would miss any library it does not name.
+    static final ArchRule applicationIsFrameworkFree = classes()
             .that().resideInAPackage(APPLICATION)
-            .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta.persistence..")
+            .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ROOT, DOMAIN_INTEREST, APPLICATION, "java..")
             .allowEmptyShould(true);
 
     // Interest policies get balance and days instead of TimeDeposit, which keeps this package independent.
