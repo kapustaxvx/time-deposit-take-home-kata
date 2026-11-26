@@ -53,6 +53,11 @@ paths:
                   $ref: '#/components/schemas/TimeDeposit'
         '400':
           description: '`limit` is outside 1..1000.'
+          content:
+            application/problem+json:
+              schema:
+                # RFC 9457 problem details; `detail` names the allowed range.
+                type: object
   /time-deposits/balance-updates:
     post:
       tags: [TimeDeposits]
