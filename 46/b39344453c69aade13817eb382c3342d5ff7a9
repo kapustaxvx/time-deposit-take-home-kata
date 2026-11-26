@@ -1,0 +1,21 @@
+README.md
+  s_3a3c887dd2a6f8::t_14100c08693ce8 107,113-114,119,201
+java/src/main/java/org/ikigaidigital/interest/InterestPolicy.java
+  s_3a3c887dd2a6f8::t_14100c08693ce8 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "46b39344453c69aade13817eb382c3342d5ff7a9",
+  "prompts": {},
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
