@@ -74,7 +74,7 @@ class JdbcTimeDepositRepositoryTest {
         }
 
         @Test
-        void savesBalancesRoundedToCentsInOneBatch() {
+        void savesBalancesRoundedToCentsInOneStatement() {
             insertDeposit(1, "basic", 31, "0.00");
             insertDeposit(2, "basic", 31, "0.00");
             insertDeposit(3, "basic", 31, "0.00");

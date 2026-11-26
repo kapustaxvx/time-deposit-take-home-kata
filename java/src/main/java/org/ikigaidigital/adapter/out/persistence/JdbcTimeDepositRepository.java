@@ -7,7 +7,6 @@ import org.ikigaidigital.application.port.out.TimeDepositQueries;
 import org.ikigaidigital.application.port.out.TimeDepositRepository;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -20,7 +19,10 @@ import java.util.stream.Collectors;
 
 /**
  * Keyset reads ({@code id > afterId ORDER BY id}), one extra query per page for withdrawals and
- * a single JDBC batch for balance updates, so neither use case loads the whole table or issues N+1 queries.
+ * a single UPDATE statement per chunk of balances, so neither use case loads the whole table or issues N+1 queries.
+ * <p>
+ * The balance update joins the chunk as {@code unnest} arrays instead of a JDBC batch of one UPDATE per row:
+ * on 1M deposits that took the update from about 22 s to about 6 s at the same chunk size (TEST-15, README).
  */
 @Repository
 class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQueries {
@@ -33,7 +35,14 @@ class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQue
             LIMIT :limit
             """;
 
-    private static final String UPDATE_BALANCE = "UPDATE time_deposits SET balance = :balance WHERE id = :id";
+    // One statement per chunk: the ids and balances arrive as two parallel arrays. Balances are sent as text
+    // and cast to numeric, so they stay exact decimals end to end.
+    private static final String UPDATE_BALANCES = """
+            UPDATE time_deposits AS t
+            SET balance = v.balance
+            FROM unnest(:ids, CAST(:balances AS numeric[])) AS v(id, balance)
+            WHERE t.id = v.id
+            """;
 
     private static final String SELECT_WITHDRAWALS_OF_DEPOSITS = """
             SELECT id, time_deposit_id, amount, date
@@ -64,15 +73,13 @@ class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQue
         if (deposits.isEmpty()) {
             return;
         }
-        SqlParameterSource[] updates = deposits.stream()
-                .map(deposit -> new MapSqlParameterSource()
-                        .addValue("id", deposit.getId())
-                        .addValue("balance", toCents(deposit.getBalance())))
-                .toArray(SqlParameterSource[]::new);
-        // Update counts are deliberately not checked. The application never deletes deposits, and a deposit
+        Integer[] ids = deposits.stream().map(TimeDeposit::getId).toArray(Integer[]::new);
+        String[] balances = deposits.stream().map(deposit -> toCents(deposit.getBalance()).toPlainString())
+                .toArray(String[]::new);
+        // The update count is deliberately not checked. The application never deletes deposits, and a deposit
         // removed by someone else between reading and writing has nothing left to accrue interest on, so
         // skipping it is the correct outcome; failing would roll back the whole chunk for no benefit.
-        jdbc.batchUpdate(UPDATE_BALANCE, updates);
+        jdbc.update(UPDATE_BALANCES, new MapSqlParameterSource().addValue("ids", ids).addValue("balances", balances));
     }
 
     @Override
