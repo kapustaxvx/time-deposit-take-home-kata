@@ -1,0 +1,38 @@
+java/src/main/java/org/ikigaidigital/interest/PremiumInterestPolicy.java
+  s_3a3c887dd2a6f8::t_f46998727d8d57 16,19
+java/src/main/java/org/ikigaidigital/TimeDepositCalculator.java
+  s_3a3c887dd2a6f8::t_f46998727d8d57 45-50
+  s_3a3c887dd2a6f8::t_14d4d50710eed2 4
+java/src/main/java/org/ikigaidigital/interest/StudentInterestPolicy.java
+  s_3a3c887dd2a6f8::t_f46998727d8d57 17-19
+java/src/main/java/org/ikigaidigital/interest/BasicInterestPolicy.java
+  s_3a3c887dd2a6f8::t_f46998727d8d57 15-16
+java/src/test/java/org/ikigaidigital/TimeDepositCalculatorExtensibilityTest.java
+  s_3a3c887dd2a6f8::t_14d4d50710eed2 4
+  s_3a3c887dd2a6f8::t_f46998727d8d57 23-24
+java/src/main/java/org/ikigaidigital/interest/InterestPolicy.java
+  s_3a3c887dd2a6f8::t_f46998727d8d57 14
+java/src/main/java/org/ikigaidigital/interest/InterestContext.java
+  s_3a3c887dd2a6f8::t_a808c8459ea5da 1-13
+java/src/test/java/org/ikigaidigital/ArchitectureTest.java
+  s_3a3c887dd2a6f8::t_14d4d50710eed2 56
+README.md
+  s_3a3c887dd2a6f8::t_657a5d8418127d 181-184
+  s_3a3c887dd2a6f8::t_9059136a84ff45 171,173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c421404b273da9a27cb3fad6517ac3ca2573c691",
+  "prompts": {},
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
