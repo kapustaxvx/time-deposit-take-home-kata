@@ -104,18 +104,19 @@ curl -i -X POST http://localhost:8080/time-deposits/balance-updates
 cd java && ./mvnw test      # Docker must be running: integration tests use Testcontainers (PostgreSQL 17)
 ```
 
-99 tests in five groups:
+104 tests in five groups:
 - **Calculator.** Characterization tests of `updateBalance` (plan boundaries, the binary rounding of `double`),
   plus extensibility tests.
 - **Application services on in-memory fakes.** The chunk loop, the UTC month, paging rules.
 - **PostgreSQL integration.**
   - SQL and number of queries per page or chunk (no N+1).
-  - Rollback of a failed chunk, resume, concurrent calls.
+  - Rollback of a failed chunk, resume, concurrent calls, a concurrent balance change that must not be lost.
+  - Log lines of a run, a completed month and a failed chunk.
   - Schema.
 - **Full HTTP tests.** Exact JSON, paging, `400`, update per plan, exactly two endpoints.
 - **Contract and architecture.** The contract (two operations, parameter rules) and the ArchUnit layer rules.
 
-Optional coverage report (`target/site/jacoco/index.html`; production code is at 42/42 branches):
+Optional coverage report (`target/site/jacoco/index.html`; hand-written production code is at 46/46 branches):
 ```bash
 ./mvnw org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.16:report
 ```
@@ -197,7 +198,7 @@ keep exactly the specified columns.
 1. The run row for the month is created if it is missing (`INSERT ... ON CONFLICT DO NOTHING`).
 2. Deposits are processed in id order, `chunk-size` (5000) at a time. Each chunk runs in its own transaction:
    1. lock the month's row (`SELECT ... FOR UPDATE`);
-   2. read the next chunk after the stored checkpoint;
+   2. read and lock the next chunk after the stored checkpoint (`SELECT ... FOR UPDATE`);
    3. apply `TimeDepositCalculator.updateBalance`;
    4. write the balances in one statement;
    5. save the new checkpoint.
