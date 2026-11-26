@@ -48,6 +48,8 @@ class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQue
             WHERE t.id = v.id
             """;
 
+    // Assumption: a deposit has few withdrawals. The page bounds the deposits, not their withdrawals, which are
+    // returned in full as the README schema asks; a deposit with very many would need paging of its own.
     private static final String SELECT_WITHDRAWALS_OF_DEPOSITS = """
             SELECT id, time_deposit_id, amount, date
             FROM withdrawals

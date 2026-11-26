@@ -270,6 +270,7 @@ Run `perf/measure.sh post` again for the warm number.
 | A7 | snake_case in the database (`time_deposits`, `plan_type`), the README's camelCase in the API. | `V1` migration, `openapi.yaml` |
 | A8 | `withdrawals` in the response are `{id, amount, date}`; they do not affect interest. | `openapi.yaml`, `TimeDepositRepository.findChunkAfter` |
 | A9 | No input validation or error handling beyond what the API needs: the only explicit error is `400` for an out-of-range `limit`. | `TimeDepositController` |
+| A10 | A deposit has few withdrawals: a page bounds the number of deposits, and each one carries all its withdrawals. | `JdbcTimeDepositRepository` |
 | — | "Retrieve all time deposits" is served page by page, because an unbounded response does not scale. The items keep the README schema; calling without parameters returns the first page. | `GetTimeDepositsUseCase`, `openapi.yaml` |
 
 ## Known limitations and next steps
