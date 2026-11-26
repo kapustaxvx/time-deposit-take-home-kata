@@ -1,0 +1,39 @@
+java/src/main/java/org/ikigaidigital/application/port/in/GetTimeDepositsUseCase.java
+  s_e4100d16e09c8d::t_d8644f3b66c0a7 1-25
+java/src/main/java/org/ikigaidigital/application/service/GetTimeDepositsService.java
+  s_e4100d16e09c8d::t_aa8d401df88aa6 1-40,42-43
+  s_e4100d16e09c8d::t_5a183be25b070f 41
+java/src/main/java/org/ikigaidigital/bootstrap/TimeDepositListingConfiguration.java
+  s_e4100d16e09c8d::t_b4d1f92170c142 1-20
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/GetTimeDepositsIntegrationTest.java
+  s_e4100d16e09c8d::t_3aba8faebc0f6c 94,96-97
+  s_e4100d16e09c8d::t_fb19908ef8f9fb 1-93,95,98-122
+java/src/test/java/org/ikigaidigital/application/service/GetTimeDepositsServiceTest.java
+  s_e4100d16e09c8d::t_d12e64caf1ef23 14
+  s_e4100d16e09c8d::t_319fb4880f9748 104
+  s_e4100d16e09c8d::t_e43309143cf874 73,75-76
+  s_e4100d16e09c8d::t_0f69a935a89141 1-13,15-72,74,77-103,105-128
+java/src/main/resources/application.yml
+  s_e4100d16e09c8d::t_e085e48a38c90a 14-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "41fc4ba43c61bf873e9c9cef80a8672b3995f980",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
