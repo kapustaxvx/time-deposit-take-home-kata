@@ -16,3 +16,10 @@ time-deposit:
     # rejected, not capped: with a plain array response a capped page would look like the end of the data.
     default-page-size: 100
     max-page-size: 1000
+
+springdoc:
+  # Swagger UI shows the hand-written contract served from static/openapi.yaml. Only the spec springdoc would
+  # build from code is turned off; springdoc.api-docs.enabled=false would switch off Swagger UI as well.
+  enable-default-api-docs: false
+  swagger-ui:
+    url: /openapi.yaml
