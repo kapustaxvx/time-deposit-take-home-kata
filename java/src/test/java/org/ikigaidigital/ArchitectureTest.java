@@ -46,8 +46,8 @@ class ArchitectureTest {
             .that().resideInAnyPackage(DOMAIN_ROOT, DOMAIN_INTEREST)
             .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ROOT, DOMAIN_INTEREST, "java..");
 
-    @ArchTest
     // An allow-list like the domain rule: a deny-list of frameworks would miss any library it does not name.
+    @ArchTest
     static final ArchRule applicationIsFrameworkFree = classes()
             .that().resideInAPackage(APPLICATION)
             .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ROOT, DOMAIN_INTEREST, APPLICATION, "java..")
