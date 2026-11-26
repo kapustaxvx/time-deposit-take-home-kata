@@ -1,0 +1,32 @@
+java/src/test/java/org/ikigaidigital/adapter/in/rest/TimeDepositDtoMapperTest.java
+  s_e4100d16e09c8d::t_4a25b7ae484e5c 1-41
+java/src/main/resources/static/openapi.yaml
+  s_e4100d16e09c8d::t_4803099ccc78cf 56-60
+java/src/main/java/org/ikigaidigital/adapter/in/rest/TimeDepositDtoMapper.java
+  s_e4100d16e09c8d::t_877188c04ab570 1-28
+java/src/main/java/org/ikigaidigital/adapter/in/rest/TimeDepositController.java
+  s_e4100d16e09c8d::t_ed6e619698aac7 1-52
+java/src/test/java/org/ikigaidigital/adapter/in/rest/TimeDepositApiIntegrationTest.java
+  s_e4100d16e09c8d::t_beb1940a9090f2 1-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b62f345cdafb431fee53f3b15ef2c30e4e62cc66",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
