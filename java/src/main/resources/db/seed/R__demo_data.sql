@@ -16,3 +16,7 @@ INSERT INTO withdrawals (id, time_deposit_id, amount, date) VALUES
     (2, 6, 50.00,  DATE '2026-02-01'),
     (3, 6, 25.50,  DATE '2026-03-10')
 ON CONFLICT (id) DO NOTHING;
+
+-- Explicit ids do not advance identity generation; move it past them so inserts without an id do not collide.
+SELECT setval(pg_get_serial_sequence('time_deposits', 'id'), (SELECT max(id) FROM time_deposits));
+SELECT setval(pg_get_serial_sequence('withdrawals', 'id'), (SELECT max(id) FROM withdrawals));
