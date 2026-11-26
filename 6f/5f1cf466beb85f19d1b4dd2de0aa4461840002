@@ -1,0 +1,23 @@
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/DemoDataTest.java
+  s_3a3c887dd2a6f8::t_5e2dd2e775c512 41-42
+  s_3a3c887dd2a6f8::t_7f62ca7f8c0d1f 11,29-40
+  s_3a3c887dd2a6f8::t_e05c790277652c 43
+java/src/main/resources/db/seed/R__demo_data.sql
+  s_3a3c887dd2a6f8::t_41bdd353c93d3f 19-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6f5f1cf466beb85f19d1b4dd2de0aa4461840002",
+  "prompts": {},
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
