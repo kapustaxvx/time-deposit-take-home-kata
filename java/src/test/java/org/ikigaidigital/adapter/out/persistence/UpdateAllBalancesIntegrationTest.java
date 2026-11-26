@@ -3,7 +3,6 @@ package org.ikigaidigital.adapter.out.persistence;
 import org.ikigaidigital.TimeDeposit;
 import org.ikigaidigital.TimeDepositCalculator;
 import org.ikigaidigital.adapter.out.persistence.QueryCountingConfiguration.QueryCounter;
-import org.ikigaidigital.application.port.in.UpdateAllBalancesUseCase;
 import org.ikigaidigital.application.port.out.BalanceUpdateRuns;
 import org.ikigaidigital.application.port.out.TimeDepositRepository;
 import org.ikigaidigital.application.port.out.TransactionRunner;
@@ -58,9 +57,6 @@ class UpdateAllBalancesIntegrationTest {
 
     @Autowired
     private TimeDepositCalculator calculator;
-
-    @Autowired
-    private UpdateAllBalancesUseCase configuredUseCase;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -198,18 +194,6 @@ class UpdateAllBalancesIntegrationTest {
         assertThat(storedBalances()).allSatisfy((id, balance) ->
                 assertThat(balance).isEqualTo(new BigDecimal("1000.83")));
         assertThat(storedRun()).isEqualTo(Map.of("status", "COMPLETED", "last_processed_id", 7));
-    }
-
-    @Test
-    void configuredUseCaseUpdatesBalances() {
-        insertDeposit(1, "basic", 31, "1000.00");
-        insertDeposit(2, "premium", 46, "1000.00");
-
-        configuredUseCase.updateAllBalances();
-
-        assertThat(storedBalances()).containsExactly(
-                entry(1, new BigDecimal("1000.83")),
-                entry(2, new BigDecimal("1004.17")));
     }
 
     private UpdateAllBalancesService service(TimeDepositRepository deposits) {

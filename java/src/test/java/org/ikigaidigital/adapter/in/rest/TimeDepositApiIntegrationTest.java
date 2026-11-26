@@ -1,5 +1,7 @@
 package org.ikigaidigital.adapter.in.rest;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.ikigaidigital.bootstrap.PostgresTestcontainersConfiguration;
 import org.ikigaidigital.bootstrap.TimeDepositApplication;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,6 +92,20 @@ class TimeDepositApiIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(response.getBody()).contains("\"status\":400").contains("limit must be between 1 and 1000");
+    }
+
+    @Test
+    void listWithoutLimitReturnsTheConfiguredDefaultPageSize() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO time_deposits (id, plan_type, days, balance)
+                SELECT g, 'basic', 31, 1000.00 FROM generate_series(1, 101) g
+                """);
+
+        JsonNode page = new ObjectMapper().readTree(http.getForEntity(DEPOSITS, String.class).getBody());
+
+        // time-deposit.listing.default-page-size in application.yml
+        assertThat(page).hasSize(100);
+        assertThat(page.get(99).get("id").asInt()).isEqualTo(100);
     }
 
     @Test
