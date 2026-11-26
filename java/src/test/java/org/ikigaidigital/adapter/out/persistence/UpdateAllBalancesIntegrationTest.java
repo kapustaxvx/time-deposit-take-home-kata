@@ -11,10 +11,13 @@ import org.ikigaidigital.bootstrap.PostgresTestcontainersConfiguration;
 import org.ikigaidigital.bootstrap.TimeDepositApplication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -42,6 +45,7 @@ import static org.assertj.core.api.Assertions.entry;
 // Same annotations as JdbcTimeDepositRepositoryTest, so both share one cached context and container.
 @SpringBootTest(classes = TimeDepositApplication.class)
 @Import({PostgresTestcontainersConfiguration.class, QueryCountingConfiguration.class})
+@ExtendWith(OutputCaptureExtension.class)
 class UpdateAllBalancesIntegrationTest {
 
     private static final int CHUNK_SIZE = 3;
@@ -159,6 +163,44 @@ class UpdateAllBalancesIntegrationTest {
         assertThat(storedBalances()).hasSize(8)
                 .containsEntry(7, new BigDecimal("1000.83"))
                 .containsEntry(8, new BigDecimal("1000.00"));
+    }
+
+    // Logs go through System.Logger; asserting on the console output also checks they reach the application's log.
+    @Test
+    void logsStartAndCompletionOfARun(CapturedOutput output) {
+        insertBasicDeposits(7);
+
+        service(repository).updateAllBalances();
+
+        assertThat(output).containsPattern("INFO .*Interest run for 2026-11: starting")
+                .containsPattern("Interest run for 2026-11: complete, 7 deposits updated by this call in \\d+ ms");
+    }
+
+    @Test
+    void logsThatACompletedPeriodHasNothingToDo(CapturedOutput output) {
+        insertBasicDeposits(1);
+        UpdateAllBalancesService service = service(repository);
+        service.updateAllBalances();
+
+        service.updateAllBalances();
+
+        assertThat(output).contains("Interest run for 2026-11: already complete, nothing to do");
+    }
+
+    @Test
+    void logsWhereAFailedRunStoppedAndWhereTheNextOneContinues(CapturedOutput output) {
+        insertBasicDeposits(6);
+        RuntimeException failure = new IllegalStateException("simulated failure after saving the second chunk");
+        assertThatThrownBy(() -> service(new FailingAfterSave(repository, 2, failure)).updateAllBalances())
+                .isSameAs(failure);
+
+        service(repository).updateAllBalances();
+
+        assertThat(output).containsPattern("WARN .*Interest run for 2026-11: stopped after 3 deposits updated by this"
+                        + " call; the next call resumes from the last committed chunk:"
+                        + " java.lang.IllegalStateException: simulated failure after saving the second chunk")
+                .contains("Interest run for 2026-11: continuing after deposit id 3")
+                .containsPattern("Interest run for 2026-11: complete, 3 deposits updated by this call in \\d+ ms");
     }
 
     /**

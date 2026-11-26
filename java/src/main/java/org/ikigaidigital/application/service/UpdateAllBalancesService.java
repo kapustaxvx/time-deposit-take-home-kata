@@ -8,6 +8,8 @@ import org.ikigaidigital.application.port.out.BalanceUpdateRuns;
 import org.ikigaidigital.application.port.out.TimeDepositRepository;
 import org.ikigaidigital.application.port.out.TransactionRunner;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -35,6 +37,9 @@ import java.util.List;
  * one connection while chunks run on any pooled connection, so it would need a dedicated connection).
  */
 public final class UpdateAllBalancesService implements UpdateAllBalancesUseCase {
+
+    // System.Logger keeps this layer free of logging libraries; Spring Boot routes it to the application's log.
+    private static final Logger LOG = System.getLogger(UpdateAllBalancesService.class.getName());
 
     private final TimeDepositRepository deposits;
     private final BalanceUpdateRuns runs;
@@ -65,22 +70,45 @@ public final class UpdateAllBalancesService implements UpdateAllBalancesUseCase 
     @Override
     public void updateAllBalances() {
         LocalDate period = YearMonth.now(clock).atDay(1);
+        String logPrefix = "Interest run for " + YearMonth.from(period) + ": ";
+        long startedAt = System.nanoTime();
         transactions.inTransaction(() -> {
             runs.startIfAbsent(period, clock.instant());
             return null;
         });
-        boolean finished;
-        do {
-            finished = transactions.inTransaction(() -> processNextChunk(period));
-        } while (!finished);
+        int updated = 0;
+        try {
+            ChunkOutcome chunk = transactions.inTransaction(() -> processNextChunk(period));
+            if (chunk.runWasComplete()) {
+                LOG.log(Level.INFO, () -> logPrefix + "already complete, nothing to do");
+                return;
+            }
+            // Logged after the first chunk: only then is it known whether there was anything to do.
+            int startedAfterId = chunk.afterId();
+            LOG.log(Level.INFO, () -> logPrefix + (startedAfterId == 0 ? "starting" : "continuing after deposit id " + startedAfterId));
+            updated += chunk.updated();
+            // A concurrent call may complete the run; the chunks it took are not counted here.
+            while (!chunk.runComplete()) {
+                chunk = transactions.inTransaction(() -> processNextChunk(period));
+                updated += chunk.updated();
+            }
+        } catch (RuntimeException e) {
+            // The cause's stack trace is logged once, by whoever handles the exception; this adds where it stopped.
+            int updatedBeforeFailure = updated;
+            LOG.log(Level.WARNING, () -> logPrefix + "stopped after " + updatedBeforeFailure + " deposits updated by this call;"
+                    + " the next call resumes from the last committed chunk: " + e);
+            throw e;
+        }
+        int updatedTotal = updated;
+        long millis = (System.nanoTime() - startedAt) / 1_000_000;
+        LOG.log(Level.INFO, () -> logPrefix + "complete, " + updatedTotal + " deposits updated by this call in " + millis + " ms");
     }
 
-    /** Returns whether the period's run is complete. */
-    private boolean processNextChunk(LocalDate period) {
+    private ChunkOutcome processNextChunk(LocalDate period) {
         // The checkpoint is read under the lock in every chunk, never cached: a concurrent call may have moved it.
         BalanceUpdateRun run = runs.lockForUpdate(period);
         if (run.completed()) {
-            return true;
+            return new ChunkOutcome(run.lastProcessedId(), 0, true, true);
         }
         List<TimeDeposit> chunk = deposits.findChunkAfter(run.lastProcessedId(), chunkSize);
         calculator.updateBalance(chunk);
@@ -89,10 +117,21 @@ public final class UpdateAllBalancesService implements UpdateAllBalancesUseCase 
             runs.saveCheckpoint(period, chunk.get(chunk.size() - 1).getId());
         }
         // A partial chunk is the last one; this saves a final empty read unless the count is a multiple.
-        if (chunk.size() < chunkSize) {
+        boolean last = chunk.size() < chunkSize;
+        if (last) {
             runs.complete(period, clock.instant());
-            return true;
         }
-        return false;
+        LOG.log(Level.DEBUG, () -> "Interest run for " + YearMonth.from(period) + ": " + chunk.size()
+                + " deposits updated after id " + run.lastProcessedId());
+        return new ChunkOutcome(run.lastProcessedId(), chunk.size(), false, last);
+    }
+
+    /**
+     * @param afterId         checkpoint the chunk started from
+     * @param updated         deposits updated in this chunk
+     * @param runWasComplete  the run was already complete, nothing was read
+     * @param runComplete     the run is complete after this chunk
+     */
+    private record ChunkOutcome(int afterId, int updated, boolean runWasComplete, boolean runComplete) {
     }
 }
