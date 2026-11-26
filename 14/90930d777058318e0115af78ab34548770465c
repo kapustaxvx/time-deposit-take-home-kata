@@ -1,0 +1,23 @@
+ASSIGNMENT.md
+  s_e4100d16e09c8d::t_291769aa60a09b 1-72
+README.md
+  s_e4100d16e09c8d::t_f18a7c3ae74059 248-250
+  s_e4100d16e09c8d::t_df6e1dffb17e86 1,3-72,74-83,85-86,88-105,107-161,163-166,168-218,223,226-230,232-236,238,240,242,244,246,251-298,300-324,327-345,347-352
+  s_e4100d16e09c8d::t_21aff6a555cffc 162,167,299,325-326
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1490930d777058318e0115af78ab34548770465c",
+  "prompts": {},
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
