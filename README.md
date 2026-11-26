@@ -208,7 +208,9 @@ Consequences:
 - **Interrupted run:** only the failed chunk rolls back. The next call resumes after the last committed chunk.
 - **Concurrent calls:** they take turns on the row lock chunk by chunk. Every deposit is updated exactly once, and
   both callers get `204`, so there is no `409`.
-- **No deadlocks:** locks are always taken in the same order, the run row first and then the deposits.
+- **No deadlocks between runs:** locks are always taken in the same order, the run row first and then the
+  deposits in id order. Another writer that locks several deposits in a different order can still deadlock with a
+  chunk. PostgreSQL then aborts one of the two; if it is the chunk, the call fails and the next one resumes.
 
 ## Scalability (measured)
 
