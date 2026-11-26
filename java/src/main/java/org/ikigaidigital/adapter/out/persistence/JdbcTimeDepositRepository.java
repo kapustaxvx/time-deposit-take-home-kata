@@ -35,6 +35,10 @@ class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQue
             LIMIT :limit
             """;
 
+    // Accrual locks the chunk when reading it: the UPDATE writes absolute balances, so a change by another writer
+    // between this read and that write would otherwise be overwritten. Listing reads without locks.
+    private static final String SELECT_DEPOSITS_AFTER_FOR_UPDATE = SELECT_DEPOSITS_AFTER + "FOR UPDATE\n";
+
     // One statement per chunk: the ids and balances arrive as two parallel arrays. Balances are sent as text
     // and cast to numeric, so they stay exact decimals end to end.
     private static final String UPDATE_BALANCES = """
@@ -61,7 +65,7 @@ class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQue
 
     @Override
     public List<TimeDeposit> findChunkAfter(int afterId, int limit) {
-        return jdbc.query(SELECT_DEPOSITS_AFTER, pageParameters(afterId, limit), (rs, rowNum) -> new TimeDeposit(
+        return jdbc.query(SELECT_DEPOSITS_AFTER_FOR_UPDATE, pageParameters(afterId, limit), (rs, rowNum) -> new TimeDeposit(
                 rs.getInt("id"),
                 rs.getString("plan_type"),
                 rs.getBigDecimal("balance").doubleValue(),

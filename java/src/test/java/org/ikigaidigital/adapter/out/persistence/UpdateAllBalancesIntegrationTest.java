@@ -32,6 +32,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -196,6 +198,33 @@ class UpdateAllBalancesIntegrationTest {
         assertThat(storedRun()).isEqualTo(Map.of("status", "COMPLETED", "last_processed_id", 7));
     }
 
+    /**
+     * Another writer changes a balance after the chunk was read and before it is written. Its change must not be
+     * overwritten: the chunk's rows are locked when read, so the writer waits and applies its change on top.
+     * The hook continues as soon as the writer either waits for a lock or has finished: without the lock it
+     * finishes first and the chunk's write would overwrite it.
+     */
+    @Test
+    void concurrentBalanceChangeDuringChunkIsNotLost() throws Exception {
+        insertBasicDeposits(1);
+        ExecutorService writer = Executors.newSingleThreadExecutor();
+        try {
+            AtomicReference<Future<?>> withdrawal = new AtomicReference<>();
+            TimeDepositRepository deposits = new AfterFirstRead(repository, () -> {
+                withdrawal.set(writer.submit(() ->
+                        jdbcTemplate.update("UPDATE time_deposits SET balance = balance - 100 WHERE id = 1")));
+                awaitWaitingForLockOrDone(withdrawal.get());
+            });
+
+            service(deposits).updateAllBalances();
+            withdrawal.get().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } finally {
+            writer.shutdownNow();
+        }
+
+        assertThat(storedBalances()).containsExactly(entry(1, new BigDecimal("900.83")));
+    }
+
     private UpdateAllBalancesService service(TimeDepositRepository deposits) {
         return new UpdateAllBalancesService(deposits, runs, transactionRunner, calculator, NOVEMBER, CHUNK_SIZE);
     }
@@ -224,20 +253,37 @@ class UpdateAllBalancesIntegrationTest {
         return jdbcTemplate.queryForMap("SELECT status, last_processed_id FROM balance_update_runs");
     }
 
-    /** Polls from the test thread, outside any transaction, so every query sees fresh session activity. */
-    private void awaitSessionWaitingForLock() throws InterruptedException {
+    private void awaitSessionWaitingForLock() {
+        awaitSessionWaitingForLockOr(() -> false, "the second call never waited for a lock");
+    }
+
+    private void awaitWaitingForLockOrDone(Future<?> work) {
+        awaitSessionWaitingForLockOr(work::isDone, "the other writer neither finished nor waited for a lock");
+    }
+
+    /**
+     * Inside a transaction PostgreSQL caches statistics views until the transaction ends; clearing the snapshot
+     * before each poll keeps session activity fresh also when called from within a chunk's transaction.
+     */
+    private void awaitSessionWaitingForLockOr(BooleanSupplier done, String failure) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS);
         while (System.nanoTime() < deadline) {
+            jdbcTemplate.execute("SELECT pg_stat_clear_snapshot()");
             Integer waiting = jdbcTemplate.queryForObject("""
                     SELECT count(*) FROM pg_stat_activity
                     WHERE datname = current_database() AND wait_event_type = 'Lock'
                     """, Integer.class);
-            if (waiting > 0) {
+            if (done.getAsBoolean() || waiting > 0) {
                 return;
             }
-            Thread.sleep(20);
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
         }
-        throw new AssertionError("the second call never waited for a lock");
+        throw new AssertionError(failure);
     }
 
     private static void await(CountDownLatch latch) {
@@ -276,6 +322,34 @@ class UpdateAllBalancesIntegrationTest {
             if (++saves == failingSave) {
                 throw failure;
             }
+        }
+    }
+
+    /** Real repository that runs a hook after the first read, inside the chunk's transaction. */
+    private static class AfterFirstRead implements TimeDepositRepository {
+
+        private final TimeDepositRepository delegate;
+        private final Runnable afterFirstRead;
+        private boolean firstRead = true;
+
+        AfterFirstRead(TimeDepositRepository delegate, Runnable afterFirstRead) {
+            this.delegate = delegate;
+            this.afterFirstRead = afterFirstRead;
+        }
+
+        @Override
+        public List<TimeDeposit> findChunkAfter(int afterId, int limit) {
+            List<TimeDeposit> chunk = delegate.findChunkAfter(afterId, limit);
+            if (firstRead) {
+                firstRead = false;
+                afterFirstRead.run();
+            }
+            return chunk;
+        }
+
+        @Override
+        public void saveBalances(List<TimeDeposit> deposits) {
+            delegate.saveBalances(deposits);
         }
     }
 
