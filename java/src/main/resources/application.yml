@@ -9,7 +9,7 @@ spring:
 
 time-deposit:
   balance-update:
-    # Deposits per transaction; bounds memory and lock time. Measured in TEST-15 on 1M deposits (README):
+    # Deposits per transaction; bounds memory and lock time. Measured on 1M deposits (README, "Scalability (measured)"):
     # 1000 -> ~6 s, 5000 -> ~3.8 s, 10000 -> ~3.7 s; 5000 keeps each chunk transaction around 20 ms.
     chunk-size: 5000
   listing:

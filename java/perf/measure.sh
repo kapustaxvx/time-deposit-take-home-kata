@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Times both endpoints against the running application (TEST-15). Needs docker compose (for psql) and curl.
+# Times both endpoints against the running application (README, "Scalability (measured)"). Needs docker compose (for psql) and curl.
 #
 #   perf/measure.sh [post|get|all] [base-url]
 #

@@ -93,7 +93,7 @@ class UpdateAllBalancesIntegrationTest {
                 entry(7, new BigDecimal("1000.83")));
     }
 
-    // One INSERT to start the run. Per chunk: lock the run, SELECT, batch UPDATE, checkpoint;
+    // One INSERT to start the run. Per chunk: lock the run, SELECT, one UPDATE, checkpoint;
     // the last chunk also completes the run. An empty last chunk is lock, SELECT and complete only.
     @ParameterizedTest
     @CsvSource({

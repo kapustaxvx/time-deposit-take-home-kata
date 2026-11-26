@@ -7,7 +7,7 @@ package org.ikigaidigital.interest;
  */
 public final class InterestFreePeriod {
 
-    public static final int DAYS = 30;
+    private static final int DAYS = 30;
 
     private InterestFreePeriod() {
     }

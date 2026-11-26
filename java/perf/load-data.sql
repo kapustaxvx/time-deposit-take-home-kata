@@ -1,4 +1,4 @@
--- Load a large synthetic dataset for the scalability measurement (TEST-15).
+-- Load a large synthetic dataset for the scalability measurement (README, "Scalability (measured)").
 -- WIPES time_deposits, withdrawals and balance_update_runs of the database it runs against: local use only.
 --
 --   docker compose exec -T postgres psql -U time_deposit -d time_deposit -v n=1000000 < perf/load-data.sql

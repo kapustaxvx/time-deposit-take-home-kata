@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * a single UPDATE statement per chunk of balances, so neither use case loads the whole table or issues N+1 queries.
  * <p>
  * The balance update joins the chunk as {@code unnest} arrays instead of a JDBC batch of one UPDATE per row:
- * on 1M deposits that took the update from about 22 s to about 6 s at the same chunk size (TEST-15, README).
+ * on 1M deposits that took the update from about 22 s to about 6 s at the same chunk size (README, "Scalability (measured)").
  */
 @Repository
 class JdbcTimeDepositRepository implements TimeDepositRepository, TimeDepositQueries {
