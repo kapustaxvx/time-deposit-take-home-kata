@@ -1,0 +1,29 @@
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/UpdateAllBalancesIntegrationTest.java
+  s_3a3c887dd2a6f8::t_f29dd8129cebc7 256-257,261-268,271,276,279-284,286
+  s_3a3c887dd2a6f8::t_a91f21cdc0f2e1 36
+  s_3a3c887dd2a6f8::t_2f0e0983317691 258,328-355
+  s_3a3c887dd2a6f8::t_91af3d1117397c 260
+  s_3a3c887dd2a6f8::t_acbcbc7ea6e3fb 201-227
+  s_3a3c887dd2a6f8::t_413f1546955b97 35,259
+java/src/main/java/org/ikigaidigital/application/port/out/TimeDepositRepository.java
+  s_3a3c887dd2a6f8::t_52ea65abba6373 12-14
+java/src/main/java/org/ikigaidigital/adapter/out/persistence/JdbcTimeDepositRepository.java
+  s_3a3c887dd2a6f8::t_ea5d5f96e5e90d 38-41
+  s_3a3c887dd2a6f8::t_59c1542b384998 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c8ab758fab152cc9d18b294452fe262c99208927",
+  "prompts": {},
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
