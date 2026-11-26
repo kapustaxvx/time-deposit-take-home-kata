@@ -1,0 +1,34 @@
+README.md
+  s_3a3c887dd2a6f8::t_096eb0b2112e42 215-220
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/UpdateAllBalancesIntegrationTest.java
+  s_3a3c887dd2a6f8::t_df0ed27419de60 14,19-20,48
+  s_3a3c887dd2a6f8::t_7ecded27290199 168-174,176-198,201-205
+  s_3a3c887dd2a6f8::t_c00265b149c28a 175,199-200
+java/src/main/java/org/ikigaidigital/application/service/UpdateAllBalancesService.java
+  s_3a3c887dd2a6f8::t_7b3480b7ad1e6f 11-12,41-42
+  s_3a3c887dd2a6f8::t_3ddc72e14615b5 73,83,88,98,104
+  s_3a3c887dd2a6f8::t_d5fbdb3b1719ba 74,79-82,84-85,87,89-97,99-103,107,111,120-121,124-135
+  s_3a3c887dd2a6f8::t_096eb0b2112e42 86
+  s_3a3c887dd2a6f8::t_031595526b0666 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e81dbd2388a556de93703e8cae9d12aa3cc98af0",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
