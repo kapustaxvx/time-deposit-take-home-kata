@@ -1,0 +1,38 @@
+java/src/main/java/org/ikigaidigital/adapter/out/persistence/JdbcTimeDepositRepository.java
+  s_e4100d16e09c8d::t_29e5ca54f78128 25
+java/src/main/java/org/ikigaidigital/interest/InterestFreePeriod.java
+  s_e4100d16e09c8d::t_29e5ca54f78128 10
+java/perf/measure.sh
+  s_e4100d16e09c8d::t_29e5ca54f78128 2
+java/perf/load-data.sql
+  s_e4100d16e09c8d::t_29e5ca54f78128 1
+java/src/main/java/org/ikigaidigital/application/port/out/TimeDepositRepository.java
+  s_e4100d16e09c8d::t_29e5ca54f78128 12-13,17-20
+java/src/main/java/org/ikigaidigital/interest/PremiumInterestPolicy.java
+  s_e4100d16e09c8d::t_29e5ca54f78128 17-19
+java/src/main/resources/application.yml
+  s_e4100d16e09c8d::t_29e5ca54f78128 12
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/UpdateAllBalancesIntegrationTest.java
+  s_e4100d16e09c8d::t_29e5ca54f78128 96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a4b4032da21a606f2be730ac081da9553e27bfe",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
