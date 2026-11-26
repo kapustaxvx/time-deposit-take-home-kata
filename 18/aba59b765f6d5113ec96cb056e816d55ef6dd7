@@ -1,0 +1,28 @@
+java/src/test/java/org/ikigaidigital/adapter/out/persistence/JdbcTimeDepositRepositoryTest.java
+  s_e4100d16e09c8d::t_b2058112066474 77
+java/src/main/java/org/ikigaidigital/adapter/out/persistence/JdbcTimeDepositRepository.java
+  s_e4100d16e09c8d::t_0c9b0cebf9c66e 76-79,82
+  s_e4100d16e09c8d::t_233e98d5017c00 22-25
+  s_e4100d16e09c8d::t_05607b37a7af2a 38-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "18aba59b765f6d5113ec96cb056e816d55ef6dd7",
+  "prompts": {},
+  "humans": {
+    "h_4ae9eb801f9d5f": {
+      "author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_e4100d16e09c8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56b3cf5f-ef74-454c-b38c-58be0d243580",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
