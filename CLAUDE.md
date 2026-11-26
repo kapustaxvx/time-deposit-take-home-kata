@@ -9,7 +9,7 @@ Project rules for any AI coding agent working in this repository. The business r
 ## Hard constraints (from README — never break)
 - `org.ikigaidigital.TimeDeposit` is a shared class: keep its package, constructor, getters, `setBalance` and the `Double` balance type.
 - `TimeDepositCalculator.updateBalance(List<TimeDeposit>)` keeps its package, signature and exact numeric results: `double` arithmetic, interest rounded HALF_UP to 2 decimals, balance itself not rounded, unknown plan type → no interest.
-- Exactly two HTTP endpoints: update all balances, get all time deposits. Never add another one (no health/debug/admin endpoints).
+- Exactly two HTTP endpoints: update all balances, get all time deposits. Never add another one (no health/debug/admin endpoints). Swagger UI and the static `openapi.yaml` it shows are API documentation, not endpoints, and do not count.
 - Tables `time_deposits` and `withdrawals` have exactly the columns from README.
 
 ## Architecture
