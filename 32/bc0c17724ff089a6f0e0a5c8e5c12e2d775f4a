@@ -1,0 +1,23 @@
+CLAUDE.md
+  s_3a3c887dd2a6f8::t_f0e7c4e22be269 23
+README.md
+  s_3a3c887dd2a6f8::t_f0e7c4e22be269 263
+java/src/test/java/org/ikigaidigital/TimeDepositCalculatorExtensibilityTest.java
+  s_3a3c887dd2a6f8::t_f0e7c4e22be269 14-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "32bc0c17724ff089a6f0e0a5c8e5c12e2d775f4a",
+  "prompts": {},
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
