@@ -232,6 +232,10 @@ Measured on 1M deposits with 2M withdrawals.
 - **Why 5000:** past 5000 the gain is a few percent, and each chunk's transaction stays around 20 ms.
 - **Memory is flat:** the largest heap after GC during the update was 21 MB on 100k deposits and 22 MB on 1M. The
   1M update also completes with `-Xmx24m` (5.5 s), far less than the table would need.
+- **Locking the chunk costs nothing measurable:** since the chunk is read `FOR UPDATE`, the update was measured
+  again, alternating with the build before that change on the same database: 5.2–5.8 s with the lock,
+  5.3–6.1 s without (warm, chunk-size 5000). Both are slower than the 3.8 s above on that day, so the table
+  compares chunk sizes and write strategies with each other; absolute times vary between runs.
 
 **Listing, 1M deposits**
 - A page of 1000 takes 7–30 ms.
@@ -273,8 +277,11 @@ Run `perf/measure.sh post` again for the warm number.
 - **No catch-up:** a month whose run was interrupted and never resumed in that month is not caught up later. Each
   call works on the current month only.
 - **Deposits do not age:** `days` never changes (A6). Whoever owns the records must maintain it.
-- **Synchronous update:** the request lasts as long as the run, about 4 s per 1M deposits here. Running it in the
+- **Synchronous update:** the request lasts as long as the run, about 4–6 s per 1M deposits here. Running it in the
   background (`202` and polling) would add an endpoint, which the assignment forbids.
+- **One run at a time:** chunks are processed one after another; more callers or instances take turns instead of
+  adding throughput. The next step for much larger tables is splitting the id range among parallel workers, each
+  with its own checkpoint.
 - **Inconsistent pages during a run:** pages are read independently, so while an update is running one page may
   already include this month's interest and the next one may not.
 - **No authentication:** anyone who can reach the API can trigger the update.
