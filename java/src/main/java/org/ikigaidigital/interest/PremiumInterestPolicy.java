@@ -13,9 +13,9 @@ public final class PremiumInterestPolicy implements InterestPolicy {
     }
 
     @Override
-    public double monthlyInterest(double balance, int days) {
+    public double monthlyInterest(InterestContext deposit) {
         // Starting after 45 days also covers the 30-day interest-free period of every existing plan,
         // so InterestFreePeriod is not checked separately here.
-        return days > DAYS_BEFORE_INTEREST ? RATE.monthlyInterestOn(balance) : 0.0;
+        return deposit.days() > DAYS_BEFORE_INTEREST ? RATE.monthlyInterestOn(deposit.balance()) : 0.0;
     }
 }

@@ -168,15 +168,19 @@ Key decisions:
        }
 
        @Override
-       public double monthlyInterest(double balance, int days) {
+       public double monthlyInterest(InterestContext deposit) {
            // Opt in to the common rule only if the new plan has it.
-           return InterestFreePeriod.hasEnded(days) ? RATE.monthlyInterestOn(balance) : 0.0;
+           return InterestFreePeriod.hasEnded(deposit.days()) ? RATE.monthlyInterestOn(deposit.balance()) : 0.0;
        }
    }
    ```
 2. Register it in the no-argument constructor of `TimeDepositCalculator`. Existing policies, the calculator logic
    and the database stay unchanged, because `plan_type` has no CHECK constraint.
 3. Add its boundary cases to the calculator tests.
+
+A rule that needs a new criterion (for example the customer's age) gets it as a new field of `TimeDeposit`, as the
+assignment expects. The field is then added to `InterestContext` and to its one mapping in
+`TimeDepositCalculator.toContext`. Existing policies do not read it and stay unchanged.
 
 The README's "no interest for the first 30 days" rule applies to the existing plans, so it is a helper that each
 policy uses explicitly, not something the calculator imposes on every plan.

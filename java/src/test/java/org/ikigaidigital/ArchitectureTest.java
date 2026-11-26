@@ -53,7 +53,7 @@ class ArchitectureTest {
             .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ROOT, DOMAIN_INTEREST, APPLICATION, "java..")
             .allowEmptyShould(true);
 
-    // Interest policies get balance and days instead of TimeDeposit, which keeps this package independent.
+    // Interest policies get an InterestContext instead of TimeDeposit, which keeps this package independent.
     @ArchTest
     static final ArchRule interestPoliciesDoNotDependOnDomainRoot = noClasses()
             .that().resideInAPackage(DOMAIN_INTEREST)

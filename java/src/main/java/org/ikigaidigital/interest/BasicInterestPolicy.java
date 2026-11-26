@@ -12,7 +12,7 @@ public final class BasicInterestPolicy implements InterestPolicy {
     }
 
     @Override
-    public double monthlyInterest(double balance, int days) {
-        return InterestFreePeriod.hasEnded(days) ? RATE.monthlyInterestOn(balance) : 0.0;
+    public double monthlyInterest(InterestContext deposit) {
+        return InterestFreePeriod.hasEnded(deposit.days()) ? RATE.monthlyInterestOn(deposit.balance()) : 0.0;
     }
 }

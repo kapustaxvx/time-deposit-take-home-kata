@@ -1,6 +1,7 @@
 package org.ikigaidigital;
 
 import org.ikigaidigital.interest.AnnualRate;
+import org.ikigaidigital.interest.InterestContext;
 import org.ikigaidigital.interest.InterestPolicy;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +20,8 @@ class TimeDepositCalculatorExtensibilityTest {
     private record LoyaltyInterestPolicy(String planType, AnnualRate rate) implements InterestPolicy {
 
         @Override
-        public double monthlyInterest(double balance, int days) {
-            return rate.monthlyInterestOn(balance);
+        public double monthlyInterest(InterestContext deposit) {
+            return rate.monthlyInterestOn(deposit.balance());
         }
     }
 

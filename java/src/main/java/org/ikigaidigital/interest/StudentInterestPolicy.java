@@ -14,9 +14,9 @@ public final class StudentInterestPolicy implements InterestPolicy {
     }
 
     @Override
-    public double monthlyInterest(double balance, int days) {
-        return InterestFreePeriod.hasEnded(days) && days <= LAST_DAY_WITH_INTEREST
-                ? RATE.monthlyInterestOn(balance)
+    public double monthlyInterest(InterestContext deposit) {
+        return InterestFreePeriod.hasEnded(deposit.days()) && deposit.days() <= LAST_DAY_WITH_INTEREST
+                ? RATE.monthlyInterestOn(deposit.balance())
                 : 0.0;
     }
 }

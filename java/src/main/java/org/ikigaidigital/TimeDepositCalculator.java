@@ -1,6 +1,7 @@
 package org.ikigaidigital;
 
 import org.ikigaidigital.interest.BasicInterestPolicy;
+import org.ikigaidigital.interest.InterestContext;
 import org.ikigaidigital.interest.InterestPolicy;
 import org.ikigaidigital.interest.PremiumInterestPolicy;
 import org.ikigaidigital.interest.StudentInterestPolicy;
@@ -41,7 +42,12 @@ public class TimeDepositCalculator {
     private double monthlyInterest(TimeDeposit deposit) {
         // Unknown plan types earn no interest (original behaviour); the lookup is case-sensitive.
         InterestPolicy policy = policiesByPlanType.get(deposit.getPlanType());
-        return policy == null ? NO_INTEREST : policy.monthlyInterest(deposit.getBalance(), deposit.getDays());
+        return policy == null ? NO_INTEREST : policy.monthlyInterest(toContext(deposit));
+    }
+
+    /** The only place that maps {@code TimeDeposit} to what policies see; a new criterion is added here. */
+    private static InterestContext toContext(TimeDeposit deposit) {
+        return new InterestContext(deposit.getBalance(), deposit.getDays());
     }
 
     /**

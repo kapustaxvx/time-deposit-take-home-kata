@@ -11,5 +11,5 @@ public interface InterestPolicy {
     String planType();
 
     /** Unrounded interest for one month; rounding is applied once by the caller. */
-    double monthlyInterest(double balance, int days);
+    double monthlyInterest(InterestContext deposit);
 }
