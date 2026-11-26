@@ -1,0 +1,19 @@
+CLAUDE.md
+  s_3a3c887dd2a6f8::t_058ce3c84ff3ac 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "191437a92c6c521b5aad1233142ea24dc9eeff02",
+  "prompts": {},
+  "sessions": {
+    "s_3a3c887dd2a6f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c764b9c0-339b-4387-a32f-2aab114ff36e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ilia Moskalenko <kapustaxvx@users.noreply.github.com>"
+    }
+  }
+}
