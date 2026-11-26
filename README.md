@@ -213,7 +213,7 @@ Consequences:
   chunk. PostgreSQL then aborts one of the two; if it is the chunk, the call fails and the next one resumes.
 
 **Logging.** Each call logs one line at INFO when the run starts or continues (with the deposit id it continues
-after), one when it completes (deposits updated by this call, duration) or that the month is already done, and a
+after), one when it completes (deposits processed by this call, duration) or that the month is already done, and a
 WARN with the stopping point when a chunk fails. Every chunk is logged at DEBUG
 (`logging.level.org.ikigaidigital.application=DEBUG`). Balances are not logged. The service uses the JDK's
 `System.Logger`, so the application layer stays free of logging libraries; Spring Boot routes it to Logback.

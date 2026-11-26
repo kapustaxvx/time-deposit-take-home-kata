@@ -173,7 +173,7 @@ class UpdateAllBalancesIntegrationTest {
         service(repository).updateAllBalances();
 
         assertThat(output).containsPattern("INFO .*Interest run for 2026-11: starting")
-                .containsPattern("Interest run for 2026-11: complete, 7 deposits updated by this call in \\d+ ms");
+                .containsPattern("Interest run for 2026-11: complete, 7 deposits processed by this call in \\d+ ms");
     }
 
     @Test
@@ -196,11 +196,11 @@ class UpdateAllBalancesIntegrationTest {
 
         service(repository).updateAllBalances();
 
-        assertThat(output).containsPattern("WARN .*Interest run for 2026-11: stopped after 3 deposits updated by this"
+        assertThat(output).containsPattern("WARN .*Interest run for 2026-11: stopped after 3 deposits processed by this"
                         + " call; the next call resumes from the last committed chunk:"
                         + " java.lang.IllegalStateException: simulated failure after saving the second chunk")
                 .contains("Interest run for 2026-11: continuing after deposit id 3")
-                .containsPattern("Interest run for 2026-11: complete, 3 deposits updated by this call in \\d+ ms");
+                .containsPattern("Interest run for 2026-11: complete, 3 deposits processed by this call in \\d+ ms");
     }
 
     /**

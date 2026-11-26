@@ -76,7 +76,7 @@ public final class UpdateAllBalancesService implements UpdateAllBalancesUseCase 
             runs.startIfAbsent(period, clock.instant());
             return null;
         });
-        int updated = 0;
+        int processed = 0;
         try {
             ChunkOutcome chunk = transactions.inTransaction(() -> processNextChunk(period));
             if (chunk.runWasComplete()) {
@@ -86,22 +86,22 @@ public final class UpdateAllBalancesService implements UpdateAllBalancesUseCase 
             // Logged after the first chunk: only then is it known whether there was anything to do.
             int startedAfterId = chunk.afterId();
             LOG.log(Level.INFO, () -> logPrefix + (startedAfterId == 0 ? "starting" : "continuing after deposit id " + startedAfterId));
-            updated += chunk.updated();
+            processed += chunk.processed();
             // A concurrent call may complete the run; the chunks it took are not counted here.
             while (!chunk.runComplete()) {
                 chunk = transactions.inTransaction(() -> processNextChunk(period));
-                updated += chunk.updated();
+                processed += chunk.processed();
             }
         } catch (RuntimeException e) {
             // The cause's stack trace is logged once, by whoever handles the exception; this adds where it stopped.
-            int updatedBeforeFailure = updated;
-            LOG.log(Level.WARNING, () -> logPrefix + "stopped after " + updatedBeforeFailure + " deposits updated by this call;"
+            int processedBeforeFailure = processed;
+            LOG.log(Level.WARNING, () -> logPrefix + "stopped after " + processedBeforeFailure + " deposits processed by this call;"
                     + " the next call resumes from the last committed chunk: " + e);
             throw e;
         }
-        int updatedTotal = updated;
+        int processedTotal = processed;
         long millis = (System.nanoTime() - startedAt) / 1_000_000;
-        LOG.log(Level.INFO, () -> logPrefix + "complete, " + updatedTotal + " deposits updated by this call in " + millis + " ms");
+        LOG.log(Level.INFO, () -> logPrefix + "complete, " + processedTotal + " deposits processed by this call in " + millis + " ms");
     }
 
     private ChunkOutcome processNextChunk(LocalDate period) {
@@ -122,16 +122,16 @@ public final class UpdateAllBalancesService implements UpdateAllBalancesUseCase 
             runs.complete(period, clock.instant());
         }
         LOG.log(Level.DEBUG, () -> "Interest run for " + YearMonth.from(period) + ": " + chunk.size()
-                + " deposits updated after id " + run.lastProcessedId());
+                + " deposits processed after id " + run.lastProcessedId());
         return new ChunkOutcome(run.lastProcessedId(), chunk.size(), false, last);
     }
 
     /**
      * @param afterId         checkpoint the chunk started from
-     * @param updated         deposits updated in this chunk
+     * @param processed       deposits processed in this chunk
      * @param runWasComplete  the run was already complete, nothing was read
      * @param runComplete     the run is complete after this chunk
      */
-    private record ChunkOutcome(int afterId, int updated, boolean runWasComplete, boolean runComplete) {
+    private record ChunkOutcome(int afterId, int processed, boolean runWasComplete, boolean runComplete) {
     }
 }
