@@ -20,7 +20,7 @@ Project rules for any AI coding agent working in this repository. The business r
   - Composition root: `bootstrap..` — Spring Boot application and configuration; the only place that wires adapters.
 - Dependencies point inward only; every class belongs to one of these layers. Enforced by `ArchitectureTest` (ArchUnit) — never weaken or disable a rule to make a change pass.
 - Never pin versions of libraries managed by the Spring Boot BOM (JUnit, AssertJ, Testcontainers, Flyway, PostgreSQL driver, …) — mixed versions break test discovery. Libraries outside the BOM (ArchUnit, datasource-proxy) get an explicit version in a `<properties>` entry.
-- New interest rules are added as a new policy class, without editing the calculator or other policies.
+- New interest rules are added as a new policy class, registered with one line in the calculator's no-argument constructor; the calculator's logic and the other policies are not edited. A new criterion goes into `TimeDeposit`, `InterestContext` and `TimeDepositCalculator.toContext` only.
 - Scalability: never load the whole `time_deposits` table into memory; no N+1 queries; process updates in bounded chunks.
 - No abstraction without a concrete reason in this codebase. Do not over-engineer.
 

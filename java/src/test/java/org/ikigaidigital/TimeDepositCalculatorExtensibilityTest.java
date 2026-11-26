@@ -11,8 +11,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * A new plan is added by implementing {@link InterestPolicy} and registering it;
- * no production class changes.
+ * A new plan is added by implementing {@link InterestPolicy} and registering it; here it is registered through
+ * the constructor taking policies, in production with one line in the no-argument one. Neither changes the
+ * calculator's logic or the existing policies.
  */
 class TimeDepositCalculatorExtensibilityTest {
 

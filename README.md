@@ -260,7 +260,7 @@ Run `perf/measure.sh post` again for the warm number.
 | A1 | Stack: Java 17, Spring Boot 3, Maven wrapper, PostgreSQL, Flyway, Testcontainers, OpenAPI; work only in `java/`. | `pom.xml`, `CLAUDE.md` |
 | A2 | `TimeDeposit` stays as it was: package, constructor, getters, `setBalance`, `Double` balance. | the class is unchanged; `CLAUDE.md`, `ArchitectureTest` |
 | A3 | `updateBalance` keeps its signature and exact results: `double` arithmetic, only the interest rounded HALF_UP to cents (from the exact binary value), unknown plan type earns nothing. | `TimeDepositCalculator`, `AnnualRate`, policies |
-| A4 | "Scalable" means new plans without editing existing code, and both endpoints work on a large table without loading it whole, N+1 queries or one giant transaction. | `InterestPolicy`, `JdbcTimeDepositRepository`, `UpdateAllBalancesService` |
+| A4 | "Scalable" means a new plan is a new class plus one registration line, a new criterion leaves existing policies unchanged, and both endpoints work on a large table without loading it whole, N+1 queries or one giant transaction. | `InterestPolicy`, `JdbcTimeDepositRepository`, `UpdateAllBalancesService` |
 | A5 | One call = one month of interest for the current calendar month (UTC), at most once; overlapping calls must not lose or repeat interest. | `UpdateAllBalancesUseCase`, `UpdateAllBalancesService`, `V2` migration |
 | A6 | `days` is not changed by the update: deposits do not age through monthly runs. | `TimeDepositRepository.saveBalances` |
 | A7 | snake_case in the database (`time_deposits`, `plan_type`), the README's camelCase in the API. | `V1` migration, `openapi.yaml` |
